@@ -1,0 +1,230 @@
+<!doctype html>
+<html>
+
+<head>
+    <title>Web APIs</title>
+    <meta charset="utf-8">
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=Train+One&display=swap" rel="stylesheet">
+    <style>
+        @font-face {
+            font-family: 'Train One', cursive;
+            src: url("https://fonts.google.com/specimen/Train+One?preview.text_type=custom#glyphs");
+        }
+
+        #gridContain {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            height: 100vh;
+            border: 30px solid white;
+
+        }
+
+        .item {
+            opacity: 0.1;
+            margin-left: auto;
+            margin-right: auto;
+
+        }
+
+        #square {
+            position: relative;
+            background-color: lightgreen;
+            width: 200px;
+            height: 200px;
+            text-align: center;
+            line-height: 170px;
+        }
+
+        #verbUp {
+            position: relative;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-bottom: 150px solid blue;
+            text-align: center;
+
+
+        }
+
+        #verbUp p {
+            position: relative;
+            top: 35px;
+            right: 25px;
+        }
+
+        #adjec {
+            position: relative;
+            background-color: orange;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 170px;
+        }
+
+        #adverbDown {
+            position: relative;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 150px solid purple;
+        }
+
+        #adverbDown p {
+            position: relative;
+            bottom: 70px;
+            right: 30px;
+
+        }
+
+        p {
+            color: white;
+        }
+
+        #para {
+            font-family: 'Train One', cursive;
+            grid-column: 2/3;
+            grid-row: 1/3;
+            align-self: center;
+            justify-self: start;
+
+        }
+
+    </style>
+</head>
+
+<body>
+    Enter a valid word:
+    <input type="text">
+    <button id="send" type="button">Send</button>
+    <button id="reset" type="button">Reset</button>
+    <div id="gridContain">
+        <div id="para">Merriam-Webster's Collegiate® Dictionary with Audio <a href="https://dictionaryapi.com/products/api-collegiate-dictionary">(here)</a> is a very thorough API. The dictionary is a best seller due to its coverage of over 225,000 concise definitions and its constant updating to accommodate new words and meanings. The data features include definitions, synonyms, audio, illustrations and more. For the purpose of this project, a developer can extract the “fl” or the “functional label” key. The returned value is a string describing the grammatical function or parts of speech of the word like “noun” and others. One can prompt the user to enter a valid word to witness elements respond on the webpage according to said key whether one or multiple.</div>
+        <div id="square" class="item">
+            <p id="noun">NOUN</p>
+        </div>
+        <div id="verbUp" class="item">
+            <p id="verb">VERB</p>
+        </div>
+        <div id="adjec" class="item">
+            <p id="adjective">ADJECTIVE</p>
+        </div>
+        <div id="adverbDown" class="item">
+            <p id="adverb">ADVERB</p>
+        </div>
+    </div>
+    <script>
+        let term = document.querySelector("input");
+        //        console.log(term);
+        let send = document.getElementById("send");
+        let reset = document.getElementById("reset");
+        //        console.log("button");
+        var n = {
+            "fl": "noun"
+        };
+        var v = {
+            "fl": "verb"
+        };
+        var aj = {
+            "fl": "adjective"
+        };
+        var av = {
+            "fl": "adverb"
+        };
+        let container = document.getElementById("gridContain");
+        let noun = document.getElementById("square");
+        let verb = document.getElementById("verbUp");
+        let adjec = document.getElementById("adjec");
+        let adv = document.getElementById("adverbDown");
+        let pn = document.getElementById("noun");
+        let pv = document.getElementById("verb");
+        let paj = document.getElementById("adjective");
+        let pav = document.getElementById("adverb");
+        let part = document.querySelectorAll("p");
+
+        accessData = async () => {
+            let url = 'https://dictionaryapi.com/api/v3/references/collegiate/json/' + term.value + '?key=4ab22ea4-c25a-433e-a03e-5e224845a642';
+
+            let response = await fetch(url);
+
+            if (response.ok) {
+                let json = await response.json();
+                console.log(json);
+                dictionData(json);
+
+            } else {
+                alert("Try again. Please check spelling and use all lower case.");
+            }
+        }
+        dictionData = (response) => {
+            var Data = [];
+            for (i = 0; i < response.length; i++) {
+                var Sort = response[i].fl;
+                Data.push(Sort);
+            }
+            let ncount = 0;
+            let vcount = 0;
+            let ajCount = 0;
+            let avCount = 0
+            console.log(Data);
+            console.log(Data.length)
+            for (x = 0; x < Data.length; x++) {
+                if (Data[x] == "noun") {
+                    ncount++
+                } else if (Data[x] == "verb") {
+                    vcount++
+                } else if (Data[x] == "adjective") {
+                    ajCount++
+                } else if (Data[x] == "adverb") {
+                    avCount++
+                }
+            }
+            console.log(ncount);
+            console.log(vcount);
+            console.log(ajCount);
+            console.log(avCount);
+            if (Data.length == 0) {
+                container.style.border = "30px solid red";
+
+
+            } else if (Data.length == 1) {
+                for (z = 0; z < part.length; z++) {
+                    if (part[z].id == Data[0]) {
+                        part[z].parentElement.style.opacity = 1;
+                    }
+                }
+            } else if (Data.length > 1) {
+                if ((ncount > vcount) && (ncount > ajCount) && (ncount > avCount)) {
+                    noun.style.opacity = 1;
+                } else if ((vcount > ncount) && (vcount > ajCount) && (vcount > avCount)) {
+                    verb.style.opacity = 1;
+                } else if ((ajCount > ncount) && (ajCount > vcount) && (ajCount > avCount)) {
+                    adjec.style.opacity = 1;
+                } else if ((avCount > ncount) && (avCount > vcount) && (avCount > ajCount)) {
+                    adv.style.opacity = 1;
+                } else if ((ncount == vcount) || (ncount == ajCount) || (ncount == avCount) || (vcount == ajCount) || (vcount == avCount) || (ajCount == avCount)) {
+                    container.style.border = "30px solid red";
+                }
+            }
+        }
+
+       
+
+        resetFunction = () => {
+            noun.style.opacity = 0.1;
+            verb.style.opacity = 0.1;
+            adjec.style.opacity = 0.1;
+            adv.style.opacity = 0.1;
+            container.style.border = "30px solid white";
+        }
+
+        send.addEventListener('click', accessData);
+        reset.addEventListener('click', resetFunction);
+
+    </script>
+</body>
+
+</html>
